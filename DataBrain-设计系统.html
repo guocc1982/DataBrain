@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataBrain 智数平台 — 设计系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:16px;line-height:1.6;color:#0F172A;background:#F8FAFC;-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
+.sidebar{width:280px;flex-shrink:0;background:#0F172A;color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:100}
+.sidebar-brand{padding:32px 24px 24px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-brand .logo{display:flex;align-items:center;gap:10px}
+.sidebar-brand .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#1A6DF5,#6366F1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;font-family:'Plus Jakarta Sans',sans-serif}
+.sidebar-brand .logo-text{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:18px;letter-spacing:-.3px}
+.sidebar-brand .logo-sub{font-size:11px;color:#94A3B8;margin-top:2px;letter-spacing:1.5px;text-transform:uppercase}
+.sidebar-nav{padding:16px 0}
+.sidebar-nav .nav-label{padding:8px 24px 6px;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#64748B;font-weight:600}
+.sidebar-nav a{display:flex;align-items:center;gap:10px;padding:10px 24px;color:#CBD5E1;text-decoration:none;font-size:14px;font-weight:500;border-left:3px solid transparent;transition:all .15s}
+.sidebar-nav a:hover,.sidebar-nav a.active{background:rgba(255,255,255,.06);color:#fff;border-left-color:#6366F1}
+.sidebar-nav a .nav-icon{width:20px;text-align:center;font-size:16px;opacity:.7}
+.main{flex:1;min-width:0}
+.main-header{background:#fff;border-bottom:1px solid #E2E8F0;padding:20px 40px;position:sticky;top:0;z-index:50}
+.main-header h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:#0F172A}
+.main-header p{font-size:14px;color:#64748B;margin-top:2px}
+.main-content{padding:40px;max-width:1200px}
+.section{margin-bottom:64px}
+.section-header{margin-bottom:32px;padding-bottom:16px;border-bottom:2px solid #E2E8F0}
+.section-header h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:700;color:#0F172A}
+.section-header .section-desc{font-size:15px;color:#64748B;margin-top:6px;line-height:1.5}
+.token-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.token-card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px;transition:box-shadow .2s}
+.token-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.token-card .token-swatch{width:100%;height:60px;border-radius:8px;margin-bottom:10px;border:1px solid rgba(0,0,0,.06)}
+.token-card .token-label{font-size:13px;font-weight:600;color:#0F172A}
+.token-card .token-value{font-size:12px;color:#64748B;font-family:'JetBrains Mono',monospace;margin-top:2px}
+.comp-group{margin-bottom:40px}
+.comp-group h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:600;margin-bottom:16px;color:#0F172A}
+.comp-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:12px}
+.comp-row-label{width:100%;font-size:12px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:-4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:'Inter',sans-serif;font-weight:600;border:1px solid transparent;cursor:pointer;border-radius:8px;transition:all .15s;text-decoration:none;white-space:nowrap}
+.btn:focus-visible{outline:2px solid #6366F1;outline-offset:2px}
+.btn-sm{padding:6px 12px;font-size:13px;border-radius:6px}
+.btn-md{padding:8px 20px;font-size:14px}
+.btn-lg{padding:12px 28px;font-size:16px;border-radius:10px}
+.btn-primary{background:#1A6DF5;color:#fff}
+.btn-primary:hover{background:#1557CC}
+.btn-secondary{background:#F1F5F9;color:#0F172A;border-color:#E2E8F0}
+.btn-secondary:hover{background:#E2E8F0}
+.btn-ghost{background:transparent;color:#475569}
+.btn-ghost:hover{background:#F1F5F9}
+.btn-accent{background:linear-gradient(135deg,#1A6DF5,#6366F1);color:#fff}
+.btn-accent:hover{opacity:.9}
+.btn-danger{background:#EF4444;color:#fff}
+.btn-danger:hover{background:#DC2626}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-group{display:flex;gap:0}
+.btn-group .btn{border-radius:0}
+.btn-group .btn:first-child{border-radius:8px 0 0 8px}
+.btn-group .btn:last-child{border-radius:0 8px 8px 0}
+.btn-group .btn+.btn{border-left:1px solid rgba(255,255,255,.15)}
+.input{font-family:'Inter',sans-serif;font-size:14px;padding:8px 14px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#0F172A;transition:all .15s;width:240px}
+.input:focus{outline:none;border-color:#1A6DF5;box-shadow:0 0 0 3px rgba(26,109,245,.12)}
+.input::placeholder{color:#94A3B8}
+.input-error{border-color:#EF4444}
+.input-error:focus{box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+.input-group{display:flex;flex-direction:column;gap:4px}
+.input-group label{font-size:13px;font-weight:600;color:#334155}
+.input-helper{font-size:12px;color:#94A3B8}
+.select{font-family:'Inter',sans-serif;font-size:14px;padding:8px 36px 8px 14px;border:1px solid #CBD5E1;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;cursor:pointer;width:240px}
+.select:focus{outline:none;border-color:#1A6DF5;box-shadow:0 0 0 3px rgba(26,109,245,.12)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:100px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge-blue{background:#E8F0FE;color:#1A6DF5}
+.badge-purple{background:#EDE9FE;color:#6366F1}
+.badge-green{background:#D1FAE5;color:#059669}
+.badge-yellow{background:#FEF3C7;color:#D97706}
+.badge-red{background:#FEE2E2;color:#DC2626}
+.badge-gray{background:#F1F5F9;color:#475569}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:24px;transition:box-shadow .2s}
+.card-hover:hover{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.card-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;margin-bottom:8px}
+.card-body{font-size:14px;color:#475569;line-height:1.6}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid #E2E8F0;border-radius:12px}
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th{text-align:left;padding:12px 16px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#64748B;background:#F8FAFC;border-bottom:1px solid #E2E8F0}
+.table td{padding:12px 16px;border-bottom:1px solid #F1F5F9;color:#0F172A}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:#F8FAFC}
+.tabs{display:flex;gap:0;border-bottom:1px solid #E2E8F0}
+.tab{padding:10px 20px;font-size:14px;font-weight:500;color:#64748B;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Inter',sans-serif}
+.tab:hover{color:#0F172A}
+.tab.active{color:#1A6DF5;border-bottom-color:#1A6DF5}
+.tab-icon{display:inline-flex;align-items:center;gap:6px}
+.alert{padding:14px 18px;border-radius:10px;font-size:14px;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.alert-info{background:#E8F0FE;color:#1A40A0;border:1px solid #BFDBFE}
+.alert-success{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
+.alert-warning{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}
+.alert-error{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}
+.alert-icon{font-size:18px;flex-shrink:0}
+.alert-dismiss{background:none;border:none;cursor:pointer;margin-left:auto;color:inherit;opacity:.5;font-size:16px;flex-shrink:0}
+.alert-dismiss:hover{opacity:1}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal{background:#fff;border-radius:16px;padding:0;width:480px;max-width:90vw;box-shadow:0 25px 50px rgba(0,0,0,.25)}
+.modal-header{padding:20px 24px 16px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700}
+.modal-close{width:32px;height:32px;border:none;background:none;border-radius:8px;cursor:pointer;font-size:20px;color:#94A3B8;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:#F1F5F9;color:#0F172A}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px 20px;display:flex;gap:10px;justify-content:flex-end}
+.sidebar-nav-comp{width:240px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}
+.sidebar-nav-comp .sn-item{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:14px;font-weight:500;color:#475569;border-left:3px solid transparent;cursor:pointer;transition:all .1s}
+.sn-item:hover{background:#F8FAFC;color:#0F172A}
+.sn-item.active{background:#E8F0FE;color:#1A6DF5;border-left-color:#1A6DF5}
+.sn-item .sn-icon{font-size:16px;width:20px;text-align:center;opacity:.7}
+.sn-item.active .sn-icon{opacity:1}
+.stat-card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:4px}
+.stat-card .stat-label{font-size:13px;font-weight:500;color:#64748B}
+.stat-card .stat-value{font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:700;color:#0F172A;letter-spacing:-1px}
+.stat-card .stat-change{font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px}
+.stat-change.up{color:#059669}
+.stat-change.down{color:#DC2626}
+.color-row{display:flex;gap:0;border-radius:10px;overflow:hidden;height:48px;margin-bottom:8px}
+.color-row .cr-item{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.type-scale{display:flex;flex-direction:column;gap:12px}
+.type-scale .ts-item{display:flex;align-items:baseline;gap:20px;padding:8px 0;border-bottom:1px solid #F1F5F9}
+.ts-item .ts-label{width:100px;font-size:12px;font-weight:600;color:#94A3B8;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.ts-item .ts-sample{color:#0F172A}
+.spacing-demo{display:flex;flex-direction:column;gap:8px}
+.spacing-bar{display:flex;align-items:center;gap:8px}
+.spacing-bar .bar{background:linear-gradient(90deg,#1A6DF5,#6366F1);border-radius:4px;height:16px;flex-shrink:0}
+.spacing-bar .bar-label{font-size:12px;font-family:'JetBrains Mono',monospace;color:#64748B}
+.shadow-demo{display:flex;gap:24px;flex-wrap:wrap}
+.shadow-demo .sd-item{width:160px;height:100px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#64748B;flex-direction:column;gap:4px}
+.chart-palette{display:flex;gap:0;border-radius:8px;overflow:hidden;height:32px;width:100%;max-width:400px}
+.chart-palette .cp-item{flex:1}
+.spinner{width:20px;height:20px;border:2px solid #E2E8F0;border-top-color:#1A6DF5;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner-lg{width:32px;height:32px;border-width:3px}
+.progress{width:100%;height:8px;background:#F1F5F9;border-radius:100px;overflow:hidden}
+.progress-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,#1A6DF5,#6366F1);transition:width .3s}
+.progress-bar-green{background:linear-gradient(90deg,#10B981,#34D399)}
+.progress-bar-yellow{background:linear-gradient(90deg,#F59E0B,#FBBF24)}
+.progress-bar-red{background:linear-gradient(90deg,#EF4444,#F87171)}
+.toggle{position:relative;width:44px;height:24px;background:#CBD5E1;border-radius:100px;cursor:pointer;border:none;transition:background .2s;padding:0}
+.toggle.active{background:#1A6DF5}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.active::after{transform:translateX(20px)}
+.checkbox,.radio{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.checkbox input,.radio input{width:18px;height:18px;accent-color:#1A6DF5;cursor:pointer}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1A6DF5,#6366F1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:14px;flex-shrink:0}
+.avatar-sm{width:28px;height:28px;font-size:11px}
+.avatar-lg{width:48px;height:48px;font-size:18px}
+.avatar-group{display:flex}
+.avatar-group .avatar{border:2px solid #fff;margin-left:-8px}
+.avatar-group .avatar:first-child{margin-left:0}
+.dropdown{position:relative;display:inline-block}
+.dropdown-menu{position:absolute;top:100%;right:0;margin-top:4px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.1);min-width:180px;padding:6px;display:none;z-index:50}
+.dropdown-menu.open{display:block}
+.dropdown-item{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:14px;color:#0F172A;cursor:pointer;border-radius:6px;border:none;background:none;width:100%;font-family:'Inter',sans-serif;text-align:left}
+.dropdown-item:hover{background:#F1F5F9}
+.dropdown-item.danger{color:#EF4444}
+.dropdown-divider{height:1px;background:#E2E8F0;margin:4px 0}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center}
+.empty-state .empty-icon{font-size:48px;margin-bottom:16px;opacity:.3}
+.empty-state h4{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:600;color:#0F172A;margin-bottom:6px}
+.empty-state p{font-size:14px;color:#64748B;max-width:320px;margin-bottom:16px}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{padding:10px 14px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#64748B;background:#F8FAFC;border-bottom:1px solid #E2E8F0;text-align:left;white-space:nowrap}
+.data-table td{padding:10px 14px;border-bottom:1px solid #F1F5F9;color:#0F172A}
+.data-table tr:hover td{background:#F8FAFC}
+.data-table .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.status-dot.online{background:#10B981}
+.status-dot.offline{background:#CBD5E1}
+.status-dot.error{background:#EF4444}
+.status-dot.warning{background:#F59E0B}
+.pagination{display:flex;align-items:center;gap:4px}
+.pagination .page-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #E2E8F0;border-radius:6px;background:#fff;font-size:13px;font-weight:500;color:#475569;cursor:pointer;font-family:'Inter',sans-serif}
+.pagination .page-btn:hover{background:#F1F5F9;border-color:#CBD5E1}
+.pagination .page-btn.active{background:#1A6DF5;border-color:#1A6DF5;color:#fff}
+.pagination .page-btn:disabled{opacity:.4;cursor:not-allowed}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;background:#F1F5F9;color:#475569}
+.tag .tag-close{cursor:pointer;opacity:.5;font-size:14px;line-height:1}
+.tag .tag-close:hover{opacity:1}
+.tooltip{position:relative;display:inline-flex}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;padding:4px 10px;background:#0F172A;color:#fff;font-size:12px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.tooltip:hover::after{opacity:1}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:14px;color:#64748B}
+.breadcrumb a{color:#475569;text-decoration:none}
+.breadcrumb a:hover{color:#1A6DF5}
+.breadcrumb .sep{color:#CBD5E1}
+.mb-8{margin-bottom:8px}
+.mb-16{margin-bottom:16px}
+.mb-24{margin-bottom:24px}
+.mb-32{margin-bottom:32px}
+.flex{display:flex}
+.flex-wrap{flex-wrap:wrap}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.gap-16{gap:16px}
+.gap-24{gap:24px}
+.items-center{align-items:center}
+@media(max-width:768px){
+.app{flex-direction:column}
+.sidebar{width:100%;height:auto;position:relative;padding-bottom:0}
+.sidebar-nav{display:none}
+.main-header{padding:16px 20px}
+.main-content{padding:20px}
+.token-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo"><div class="logo-icon">D</div><div><div class="logo-text">DataBrain</div><div class="logo-sub">智数平台 · 设计系统</div></div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">品牌基础</div>
+      <a href="#brand" class="active"><span class="nav-icon">◇</span> 品牌标识</a>
+      <a href="#colors"><span class="nav-icon">●</span> 色彩系统</a>
+      <a href="#typography"><span class="nav-icon">T</span> 字体排版</a>
+      <div class="nav-label">设计令牌</div>
+      <a href="#spacing"><span class="nav-icon">▦</span> 间距</a>
+      <a href="#shadows"><span class="nav-icon">◐</span> 阴影</a>
+      <a href="#radius"><span class="nav-icon">◜</span> 圆角</a>
+      <div class="nav-label">组件库</div>
+      <a href="#buttons"><span class="nav-icon">▢</span> 按钮</a>
+      <a href="#inputs"><span class="nav-icon">⌨</span> 输入框</a>
+      <a href="#badges"><span class="nav-icon">◉</span> 标签 &amp; 徽章</a>
+      <a href="#cards"><span class="nav-icon">▣</span> 卡片</a>
+      <a href="#tables"><span class="nav-icon">⊞</span> 表格</a>
+      <a href="#tabs"><span class="nav-icon">≡</span> 标签页</a>
+      <a href="#alerts"><span class="nav-icon">⚠</span> 提示 &amp; 通知</a>
+      <a href="#modal"><span class="nav-icon">◻</span> 模态框</a>
+      <a href="#misc"><span class="nav-icon">⋯</span> 其他组件</a>
+      <div class="nav-label">页面布局</div>
+      <a href="#layout-login"><span class="nav-icon">⊘</span> 登录页</a>
+      <a href="#layout-dashboard"><span class="nav-icon">◰</span> 工作台</a>
+      <a href="#layout-data"><span class="nav-icon">▤</span> 数据探索</a>
+      <a href="#layout-ai"><span class="nav-icon">◇</span> AI 智能体</a>
+      <a href="#layout-settings"><span class="nav-icon">⚙</span> 系统设置</a>
+      <div class="nav-label">数据可视化</div>
+      <a href="#charts"><span class="nav-icon">▦</span> 图表配色</a>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="main-header"><h1>DataBrain 设计系统</h1><p>版本 1.0 · 面向企业级数据智能平台 · 2026 年 8 月</p></header>
+    <div class="main-content">
+
+      <!-- ==================== BRAND ==================== -->
+      <section class="section" id="brand">
+        <div class="section-header"><h2>品牌标识</h2><p class="section-desc">DataBrain 智数平台的品牌视觉系统，定义产品调性与识别特征。</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+          <div class="card">
+            <div class="card-title">产品名称</div>
+            <div class="card-body">
+              <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;color:#0F172A;letter-spacing:-1px">DataBrain</p>
+              <p style="font-size:20px;font-weight:600;color:#475569;margin-top:4px">智数平台</p>
+              <p style="font-size:14px;color:#64748B;margin-top:12px;line-height:1.6"><strong>命名逻辑：</strong>"Data" 代表数据基础，"Brain" 代表智能大脑。<br>寓意"数据即大脑，智能即能力"，强调平台从数据到智能的完整闭环。</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">品牌 Slogan</div>
+            <div class="card-body">
+              <p style="font-size:22px;font-weight:600;color:#0F172A;line-height:1.4;font-family:'Plus Jakarta Sans',sans-serif">让每一份数据产生智能，<br>让每一个业务洞见可及。</p>
+              <p style="font-size:14px;color:#64748B;margin-top:12px;line-height:1.6"><strong>语气调性：</strong>自信、专业、有温度。<br>强调"数据→智能→业务价值"的价值链，避免冰冷的技术术语堆砌。</p>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:24px">
+          <div class="card-title">品牌 Logo 概念</div>
+          <div class="card-body" style="display:flex;gap:32px;align-items:center;flex-wrap:wrap">
+            <div style="width:80px;height:80px;background:linear-gradient(135deg,#1A6DF5,#6366F1);border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:40px;color:#fff;flex-shrink:0">D</div>
+            <div><p style="font-weight:600;margin-bottom:4px">Logo 设计说明</p><p style="font-size:14px;color:#475569;line-height:1.6"><strong>图形：</strong>以 "D" 为核心，融合数据节点（点阵）与神经网络（连线）元素，体现数据与智能的融合。渐变蓝紫色传达科技感与创新力。<br><strong>中文：</strong>智数平台 — 使用特制字距，体现现代感与专业度。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== COLORS ==================== -->
+      <section class="section" id="colors">
+        <div class="section-header"><h2>色彩系统</h2><p class="section-desc">基于"数据蓝"和"智能紫"双核心色，构建清晰、可扩展的色彩体系。</p></div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;margin-bottom:12px;color:#0F172A">主色 — 数据蓝</h3>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-swatch" style="background:#0D47A1"></div><div class="token-label">Deep Blue</div><div class="token-value">#0D47A1</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#1A6DF5"></div><div class="token-label">Primary Blue</div><div class="token-value">#1A6DF5</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#4A90FF"></div><div class="token-label">Blue 400</div><div class="token-value">#4A90FF</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#BFDBFE"></div><div class="token-label">Blue 200</div><div class="token-value">#BFDBFE</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#E8F0FE"></div><div class="token-label">Blue 50</div><div class="token-value">#E8F0FE</div></div>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;margin-bottom:12px;color:#0F172A">强调色 — 智能紫</h3>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-swatch" style="background:#4F46E5"></div><div class="token-label">Deep Indigo</div><div class="token-value">#4F46E5</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#6366F1"></div><div class="token-label">Accent Purple</div><div class="token-value">#6366F1</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#818CF8"></div><div class="token-label">Purple 400</div><div class="token-value">#818CF8</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#C7D2FE"></div><div class="token-label">Purple 200</div><div class="token-value">#C7D2FE</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#EDE9FE"></div><div class="token-label">Purple 50</div><div class="token-value">#EDE9FE</div></div>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;margin-bottom:12px;color:#0F172A">数据流动色 — 青</h3>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-swatch" style="background:#0E7490"></div><div class="token-label">Deep Cyan</div><div class="token-value">#0E7490</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#06B6D4"></div><div class="token-label">Cyan</div><div class="token-value">#06B6D4</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#22D3EE"></div><div class="token-label">Cyan 300</div><div class="token-value">#22D3EE</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#CFFAFE"></div><div class="token-label">Cyan 50</div><div class="token-value">#CFFAFE</div></div>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;margin-bottom:12px;color:#0F172A">中性色</h3>
+        <div class="color-row">
+          <div class="cr-item" style="background:#0F172A">#0F172A</div>
+          <div class="cr-item" style="background:#1E293B">#1E293B</div>
+          <div class="cr-item" style="background:#334155">#334155</div>
+          <div class="cr-item" style="background:#475569">#475569</div>
+          <div class="cr-item" style="background:#64748B">#64748B</div>
+          <div class="cr-item" style="background:#94A3B8">#94A3B8</div>
+          <div class="cr-item" style="background:#CBD5E1;color:#0F172A;text-shadow:none">#CBD5E1</div>
+          <div class="cr-item" style="background:#E2E8F0;color:#0F172A;text-shadow:none">#E2E8F0</div>
+          <div class="cr-item" style="background:#F1F5F9;color:#0F172A;text-shadow:none">#F1F5F9</div>
+          <div class="cr-item" style="background:#F8FAFC;color:#0F172A;text-shadow:none">#F8FAFC</div>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;margin-bottom:12px;color:#0F172A">语义色</h3>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-swatch" style="background:#10B981"></div><div class="token-label">Success</div><div class="token-value">#10B981</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#F59E0B"></div><div class="token-label">Warning</div><div class="token-value">#F59E0B</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#EF4444"></div><div class="token-label">Error</div><div class="token-value">#EF4444</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:#3B82F6"></div><div class="token-label">Info</div><div class="token-value">#3B82F6</div></div>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;margin-bottom:12px;color:#0F172A">品牌渐变</h3>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-swatch" style="background:linear-gradient(135deg,#1A6DF5,#6366F1)"></div><div class="token-label">Primary Gradient</div><div class="token-value">#1A6DF5 → #6366F1</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:linear-gradient(135deg,#1A6DF5,#06B6D4)"></div><div class="token-label">Data Flow</div><div class="token-value">#1A6DF5 → #06B6D4</div></div>
+          <div class="token-card"><div class="token-swatch" style="background:linear-gradient(135deg,#6366F1,#06B6D4)"></div><div class="token-label">AI Intelligence</div><div class="token-value">#6366F1 → #06B6D4</div></div>
+        </div>
+      </section>
+
+      <!-- ==================== TYPOGRAPHY ==================== -->
+      <section class="section" id="typography">
+        <div class="section-header"><h2>字体排版</h2><p class="section-desc">展示字体采用 Plus Jakarta Sans，正文字体采用 Inter，代码/数据采用 JetBrains Mono。</p></div>
+        <div class="card mb-24">
+          <div class="card-title">字体家族</div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead><tr><th>用途</th><th>字体</th><th>字重</th></tr></thead>
+              <tbody>
+                <tr><td><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700">Display / 标题</span></td><td style="font-family:'JetBrains Mono',monospace;font-size:13px">Plus Jakarta Sans</td><td>400 · 500 · 600 · 700 · 800</td></tr>
+                <tr><td><span style="font-family:'Inter',sans-serif">Body / 正文</span></td><td style="font-family:'JetBrains Mono',monospace;font-size:13px">Inter</td><td>300 · 400 · 500 · 600 · 700</td></tr>
+                <tr><td><span style="font-family:'JetBrains Mono',monospace">Mono / 代码 · 数据</span></td><td style="font-family:'JetBrains Mono',monospace;font-size:13px">JetBrains Mono</td><td>400 · 500 · 600</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">字号层级</div>
+          <div class="card-body">
+            <div class="type-scale">
+              <div class="ts-item"><span class="ts-label">H1 — 48px</span><span class="ts-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:48px;font-weight:800;letter-spacing:-1.5px;line-height:1.1">让数据产生智能</span></div>
+              <div class="ts-item"><span class="ts-label">H2 — 36px</span><span class="ts-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:700;letter-spacing:-1px;line-height:1.2">让数据产生智能</span></div>
+              <div class="ts-item"><span class="ts-label">H3 — 28px</span><span class="ts-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.25">让数据产生智能</span></div>
+              <div class="ts-item"><span class="ts-label">H4 — 22px</span><span class="ts-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:600;line-height:1.3">让数据产生智能</span></div>
+              <div class="ts-item"><span class="ts-label">H5 — 18px</span><span class="ts-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:600;line-height:1.35">让数据产生智能</span></div>
+              <div class="ts-item"><span class="ts-label">Body — 16px</span><span class="ts-sample" style="font-family:'Inter',sans-serif;font-size:16px;font-weight:400;line-height:1.6">让每一份数据产生智能，让每一个业务洞见可及。</span></div>
+              <div class="ts-item"><span class="ts-label">Body — 14px</span><span class="ts-sample" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:400;line-height:1.6">让每一份数据产生智能，让每一个业务洞见可及。</span></div>
+              <div class="ts-item"><span class="ts-label">Small — 12px</span><span class="ts-sample" style="font-family:'Inter',sans-serif;font-size:12px;font-weight:500;line-height:1.5">让每一份数据产生智能</span></div>
+              <div class="ts-item"><span class="ts-label">Caption — 11px</span><span class="ts-sample" style="font-family:'Inter',sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px">让每一份数据产生智能</span></div>
+              <div class="ts-item"><span class="ts-label">Mono — 14px</span><span class="ts-sample" style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:400">SELECT * FROM data_brain WHERE smart = true;</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SPACING ==================== -->
+      <section class="section" id="spacing">
+        <div class="section-header"><h2>间距系统</h2><p class="section-desc">基于 4px 网格的间距体系，确保所有布局的一致性。</p></div>
+        <div class="card"><div class="card-body"><div class="spacing-demo">
+          <div class="spacing-bar"><div class="bar" style="width:4px"></div><span class="bar-label">1x — 4px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:8px"></div><span class="bar-label">2x — 8px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:12px"></div><span class="bar-label">3x — 12px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:16px"></div><span class="bar-label">4x — 16px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:20px"></div><span class="bar-label">5x — 20px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:24px"></div><span class="bar-label">6x — 24px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:32px"></div><span class="bar-label">8x — 32px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:40px"></div><span class="bar-label">10x — 40px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:48px"></div><span class="bar-label">12x — 48px</span></div>
+          <div class="spacing-bar"><div class="bar" style="width:64px"></div><span class="bar-label">16x — 64px</span></div>
+        </div></div></div>
+      </section>
+
+      <!-- ==================== SHADOWS ==================== -->
+      <section class="section" id="shadows">
+        <div class="section-header"><h2>阴影层级</h2><p class="section-desc">5 级阴影系统，用于表达元素的高度层级与交互反馈。</p></div>
+        <div class="shadow-demo">
+          <div class="sd-item" style="box-shadow:0 1px 2px rgba(0,0,0,.05)">sm<br><span style="font-weight:400;font-size:11px;color:#94A3B8">0 1px 2px</span></div>
+          <div class="sd-item" style="box-shadow:0 4px 6px rgba(0,0,0,.07)">md<br><span style="font-weight:400;font-size:11px;color:#94A3B8">0 4px 6px</span></div>
+          <div class="sd-item" style="box-shadow:0 10px 15px rgba(0,0,0,.1)">lg<br><span style="font-weight:400;font-size:11px;color:#94A3B8">0 10px 15px</span></div>
+          <div class="sd-item" style="box-shadow:0 20px 25px rgba(0,0,0,.12)">xl<br><span style="font-weight:400;font-size:11px;color:#94A3B8">0 20px 25px</span></div>
+          <div class="sd-item" style="box-shadow:0 25px 50px rgba(0,0,0,.2)">2xl<br><span style="font-weight:400;font-size:11px;color:#94A3B8">0 25px 50px</span></div>
+        </div>
+      </section>
+
+      <!-- ==================== RADIUS ==================== -->
+      <section class="section" id="radius">
+        <div class="section-header"><h2>圆角</h2><p class="section-desc">统一的圆角系统，区分不同组件的视觉语言。</p></div>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-swatch" style="border-radius:4px;background:#1A6DF5;height:40px"></div><div class="token-label">sm — 4px</div><div class="token-value">标签、小徽章</div></div>
+          <div class="token-card"><div class="token-swatch" style="border-radius:8px;background:#1A6DF5;height:40px"></div><div class="token-label">md — 8px</div><div class="token-value">按钮、输入框、卡片</div></div>
+          <div class="token-card"><div class="token-swatch" style="border-radius:12px;background:#1A6DF5;height:40px"></div><div class="token-label">lg — 12px</div><div class="token-value">卡片、容器、大按钮</div></div>
+          <div class="token-card"><div class="token-swatch" style="border-radius:16px;background:#1A6DF5;height:40px"></div><div class="token-label">xl — 16px</div><div class="token-value">模态框、大卡片</div></div>
+          <div class="token-card"><div class="token-swatch" style="border-radius:9999px;background:#1A6DF5;height:40px"></div><div class="token-label">full — 9999px</div><div class="token-value">徽章、Tag、圆形元素</div></div>
+        </div>
+      </section>
+
+      <!-- ==================== BUTTONS ==================== -->
+      <section class="section" id="buttons">
+        <div class="section-header"><h2>按钮</h2><p class="section-desc">5 种按钮变体，3 种尺寸，支持图标和加载状态。</p></div>
+        <div class="comp-group">
+          <h3>变体（Variant）</h3>
+          <div class="comp-row">
+            <div class="comp-row-label">Default / 主要</div>
+            <button class="btn btn-md btn-primary">主要按钮</button>
+            <button class="btn btn-md btn-secondary">次要按钮</button>
+            <button class="btn btn-md btn-ghost">幽灵按钮</button>
+            <button class="btn btn-md btn-accent">强调按钮</button>
+            <button class="btn btn-md btn-danger">危险按钮</button>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>尺寸（Size）</h3>
+          <div class="comp-row">
+            <div class="comp-row-label">Small / Medium / Large</div>
+            <button class="btn btn-sm btn-primary">小按钮</button>
+            <button class="btn btn-md btn-primary">中按钮</button>
+            <button class="btn btn-lg btn-primary">大按钮</button>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>状态（States）</h3>
+          <div class="comp-row">
+            <div class="comp-row-label">Hover / Focus / Disabled / Loading</div>
+            <button class="btn btn-md btn-primary" style="opacity:.9;box-shadow:0 4px 12px rgba(26,109,245,.3)">Hover 态</button>
+            <button class="btn btn-md btn-primary" style="outline:2px solid #6366F1;outline-offset:2px">Focus 态</button>
+            <button class="btn btn-md btn-primary" disabled>禁用状态</button>
+            <button class="btn btn-md btn-primary"><span class="spinner" style="width:16px;height:16px;border-width:2px;border-top-color:#fff"></span> 加载中</button>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>图标按钮（Icon Button）</h3>
+          <div class="comp-row">
+            <button class="btn btn-icon btn-primary" aria-label="搜索">🔍</button>
+            <button class="btn btn-icon btn-secondary" aria-label="设置">⚙</button>
+            <button class="btn btn-icon btn-ghost" aria-label="更多">⋯</button>
+            <button class="btn btn-icon btn-accent" aria-label="AI">◇</button>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>按钮组（Button Group）</h3>
+          <div class="comp-row">
+            <div class="btn-group">
+              <button class="btn btn-md btn-primary">日</button>
+              <button class="btn btn-md btn-primary">周</button>
+              <button class="btn btn-md btn-primary">月</button>
+              <button class="btn btn-md btn-primary">年</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== INPUTS ==================== -->
+      <section class="section" id="inputs">
+        <div class="section-header"><h2>输入框</h2><p class="section-desc">文本输入、下拉选择、搜索框等表单控件。</p></div>
+        <div class="comp-group">
+          <h3>文本输入</h3>
+          <div class="comp-row" style="gap:20px">
+            <div class="input-group"><label>默认状态</label><input class="input" type="text" placeholder="请输入内容"></div>
+            <div class="input-group"><label>聚焦状态</label><input class="input" type="text" placeholder="请输入内容" style="border-color:#1A6DF5;box-shadow:0 0 0 3px rgba(26,109,245,.12)"></div>
+            <div class="input-group"><label>错误状态</label><input class="input input-error" type="text" placeholder="请输入内容" value="错误输入"><span class="input-helper" style="color:#EF4444">输入格式不正确</span></div>
+            <div class="input-group"><label>禁用状态</label><input class="input" type="text" placeholder="已禁用" disabled style="background:#F1F5F9;cursor:not-allowed;opacity:.6"></div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>搜索框</h3>
+          <div class="comp-row">
+            <div style="position:relative;width:240px"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:#94A3B8;pointer-events:none">🔍</span><input class="input" type="search" placeholder="搜索数据源、表名..." style="padding-left:36px;width:100%"></div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>下拉选择</h3>
+          <div class="comp-row">
+            <select class="select"><option>请选择数据源</option><option>MySQL</option><option>PostgreSQL</option><option>Kafka</option><option>Hive</option></select>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>文本域</h3>
+          <div class="comp-row">
+            <textarea class="input" rows="3" placeholder="请输入描述..." style="width:400px;resize:vertical;font-family:'Inter',sans-serif;line-height:1.5"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BADGES ==================== -->
+      <section class="section" id="badges">
+        <div class="section-header"><h2>标签 &amp; 徽章</h2><p class="section-desc">用于状态标识、分类标记、数据标签等场景。</p></div>
+        <div class="comp-group">
+          <h3>颜色变体</h3>
+          <div class="comp-row">
+            <span class="badge badge-blue">进行中</span>
+            <span class="badge badge-purple">AI 智能</span>
+            <span class="badge badge-green">已完成</span>
+            <span class="badge badge-yellow">待审核</span>
+            <span class="badge badge-red">已失败</span>
+            <span class="badge badge-gray">草稿</span>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>带图标</h3>
+          <div class="comp-row">
+            <span class="badge badge-green">● 在线</span>
+            <span class="badge badge-gray">○ 离线</span>
+            <span class="badge badge-red">● 异常</span>
+            <span class="badge badge-blue">✦ 优选</span>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>Tag 标签</h3>
+          <div class="comp-row">
+            <span class="tag">MySQL <span class="tag-close">✕</span></span>
+            <span class="tag">PostgreSQL <span class="tag-close">✕</span></span>
+            <span class="tag">Kafka <span class="tag-close">✕</span></span>
+            <span class="tag" style="background:#E8F0FE;color:#1A6DF5">已选中</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CARDS ==================== -->
+      <section class="section" id="cards">
+        <div class="section-header"><h2>卡片</h2><p class="section-desc">通用卡片容器，支持悬停效果、统计卡片等变体。</p></div>
+        <div class="comp-group">
+          <h3>通用卡片</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+            <div class="card card-hover"><div class="card-title">数据源连接器</div><div class="card-body">支持 MySQL、PostgreSQL、Kafka、Hive 等 30+ 数据源类型，可视化配置，分钟级同步。</div></div>
+            <div class="card card-hover"><div class="card-title">智能质量规则</div><div class="card-body">基于大模型+知识库的智能质量规则推荐，自动识别数据质量问题并提供修复建议。</div></div>
+            <div class="card card-hover"><div class="card-title">RAG 知识库</div><div class="card-body">文档切片、混合检索、知识编辑、跨库检索，构建企业级智能知识引擎。</div></div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>统计卡片</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px">
+            <div class="stat-card"><span class="stat-label">数据资产总量</span><span class="stat-value">1,284</span><span class="stat-change up">↑ 12.5% 较上月</span></div>
+            <div class="stat-card"><span class="stat-label">AI 应用数</span><span class="stat-value">36</span><span class="stat-change up">↑ 8 本周新增</span></div>
+            <div class="stat-card"><span class="stat-label">任务运行</span><span class="stat-value">98.6%</span><span class="stat-change up">↑ 0.3% 成功率</span></div>
+            <div class="stat-card"><span class="stat-label">存储使用</span><span class="stat-value">72.4%</span><span class="stat-change down">↑ 5.2% 较上周</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TABLES ==================== -->
+      <section class="section" id="tables">
+        <div class="section-header"><h2>表格</h2><p class="section-desc">数据表格、状态标记、操作列等企业级表格规范。</p></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>数据源名称</th><th>类型</th><th>状态</th><th>同步频率</th><th>最后同步</th><th>记录数</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>用户行为日志</td><td>Kafka</td><td><span class="status-dot online"></span>运行中</td><td>实时</td><td>刚刚</td><td>12,483,291</td><td><button class="btn btn-sm btn-ghost">管理</button></td></tr>
+              <tr><td>订单交易库</td><td>MySQL</td><td><span class="status-dot online"></span>运行中</td><td>5 分钟</td><td>2 分钟前</td><td>892,441</td><td><button class="btn btn-sm btn-ghost">管理</button></td></tr>
+              <tr><td>设备传感器</td><td>IoT</td><td><span class="status-dot warning"></span>延迟</td><td>实时</td><td>15 分钟前</td><td>45,291,003</td><td><button class="btn btn-sm btn-ghost">管理</button></td></tr>
+              <tr><td>客户画像</td><td>PostgreSQL</td><td><span class="status-dot online"></span>运行中</td><td>1 小时</td><td>42 分钟前</td><td>52,384</td><td><button class="btn btn-sm btn-ghost">管理</button></td></tr>
+              <tr><td>风控事件流</td><td>Flink</td><td><span class="status-dot error"></span>异常</td><td>实时</td><td>已停止</td><td>—</td><td><button class="btn btn-sm btn-ghost">管理</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="comp-group" style="margin-top:16px">
+          <h3>分页</h3>
+          <div class="comp-row">
+            <div class="pagination">
+              <button class="page-btn" disabled>‹</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+              <button class="page-btn">4</button>
+              <button class="page-btn">5</button>
+              <button class="page-btn">…</button>
+              <button class="page-btn">12</button>
+              <button class="page-btn">›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TABS ==================== -->
+      <section class="section" id="tabs">
+        <div class="section-header"><h2>标签页</h2><p class="section-desc">用于内容分类切换，支持顶部标签和左侧导航。</p></div>
+        <div class="comp-group">
+          <h3>顶部标签</h3>
+          <div class="comp-row" style="flex-direction:column;align-items:stretch">
+            <div class="tabs"><button class="tab active"><span class="tab-icon">📊</span> 数据源</button><button class="tab"><span class="tab-icon">📋</span> 数据表</button><button class="tab"><span class="tab-icon">🔗</span> 数据流</button><button class="tab"><span class="tab-icon">📈</span> 质量报告</button></div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>侧边导航</h3>
+          <div class="comp-row">
+            <div class="sidebar-nav-comp">
+              <div class="sn-item active"><span class="sn-icon">📊</span> 数据概览</div>
+              <div class="sn-item"><span class="sn-icon">🔗</span> 数据集成</div>
+              <div class="sn-item"><span class="sn-icon">🧹</span> 数据治理</div>
+              <div class="sn-item"><span class="sn-icon">🤖</span> AI 应用</div>
+              <div class="sn-item"><span class="sn-icon">⚙</span> 系统设置</div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>面包屑导航</h3>
+          <div class="comp-row">
+            <div class="breadcrumb"><a href="#">首页</a><span class="sep">/</span><a href="#">数据治理</a><span class="sep">/</span><span>质量规则</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ALERTS ==================== -->
+      <section class="section" id="alerts">
+        <div class="section-header"><h2>提示 &amp; 通知</h2><p class="section-desc">信息提示、成功、警告、错误四种状态，支持带图标和关闭操作。</p></div>
+        <div class="comp-group">
+          <div class="comp-row" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="alert alert-info"><span class="alert-icon">ℹ</span><div><strong>数据同步完成</strong><br>用户行为日志数据源已同步 12,483,291 条记录。</div><button class="alert-dismiss">✕</button></div>
+            <div class="alert alert-success"><span class="alert-icon">✓</span><div><strong>质量规则通过</strong><br>已完成 8 项数据质量规则的校验，通过率 100%。</div><button class="alert-dismiss">✕</button></div>
+            <div class="alert alert-warning"><span class="alert-icon">⚠</span><div><strong>存储空间不足</strong><br>当前存储使用率 72.4%，建议清理过期数据或扩容。</div><button class="alert-dismiss">✕</button></div>
+            <div class="alert alert-error"><span class="alert-icon">✕</span><div><strong>数据源连接失败</strong><br>风控事件流数据源连接超时，请检查网络配置。</div><button class="alert-dismiss">✕</button>          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL ==================== -->
+      <section class="section" id="modal">
+        <div class="section-header"><h2>模态框</h2><p class="section-desc">用于确认操作、表单填写、详细信息展示等场景。</p></div>
+        <div class="comp-group">
+          <div style="position:relative;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;min-height:360px;background:#F8FAFC">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px">
+              <div class="modal" style="position:relative;width:100%;max-width:440px;z-index:10">
+                <div class="modal-header"><h3>新建数据源连接</h3><button class="modal-close">✕</button></div>
+                <div class="modal-body" style="display:flex;flex-direction:column;gap:16px">
+                  <div class="input-group"><label>数据源类型</label><select class="select" style="width:100%"><option>MySQL</option><option>PostgreSQL</option><option selected>Kafka</option><option>Hive</option></select></div>
+                  <div class="input-group"><label>连接名称</label><input class="input" type="text" placeholder="例如：用户行为日志" style="width:100%"></div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <div class="input-group"><label>主机地址</label><input class="input" type="text" placeholder="127.0.0.1" style="width:100%"></div>
+                    <div class="input-group"><label>端口</label><input class="input" type="text" placeholder="9092" style="width:100%"></div>
+                  </div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-md btn-secondary">取消</button><button class="btn btn-md btn-primary">连接测试</button><button class="btn btn-md btn-accent">保存</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MISC ==================== -->
+      <section class="section" id="misc">
+        <div class="section-header"><h2>其他组件</h2><p class="section-desc">加载状态、开关、复选框、单选、头像、进度条、空状态、下拉菜单、工具提示等。</p></div>
+        <div class="comp-group">
+          <h3>加载指示器</h3>
+          <div class="comp-row">
+            <div class="spinner"></div>
+            <div class="spinner spinner-lg"></div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#64748B"><div class="spinner" style="width:16px;height:16px;border-width:2px"></div> 加载中...</div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>开关（Toggle）</h3>
+          <div class="comp-row">
+            <button class="toggle active" role="switch" aria-checked="true" aria-label="开关"></button>
+            <button class="toggle" role="switch" aria-checked="false" aria-label="开关"></button>
+            <span style="font-size:14px;color:#64748B">自动同步</span>
+            <button class="toggle active" role="switch" aria-checked="true" aria-label="开关"></button>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>复选框 &amp; 单选</h3>
+          <div class="comp-row">
+            <label class="checkbox"><input type="checkbox" checked> 全选</label>
+            <label class="checkbox"><input type="checkbox"> 数据源</label>
+            <label class="checkbox"><input type="checkbox"> 数据表</label>
+            <label class="radio"><input type="radio" name="r" checked> 每日</label>
+            <label class="radio"><input type="radio" name="r"> 每周</label>
+            <label class="radio"><input type="radio" name="r"> 每月</label>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>头像</h3>
+          <div class="comp-row">
+            <div class="avatar avatar-sm" style="font-size:11px">张</div>
+            <div class="avatar">李</div>
+            <div class="avatar avatar-lg">王</div>
+            <div class="avatar" style="background:linear-gradient(135deg,#06B6D4,#6366F1)">AI</div>
+            <div class="avatar-group">
+              <div class="avatar" style="width:28px;height:28px;font-size:11px">张</div>
+              <div class="avatar" style="width:28px;height:28px;font-size:11px">李</div>
+              <div class="avatar" style="width:28px;height:28px;font-size:11px">王</div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>进度条</h3>
+          <div class="comp-row" style="flex-direction:column;align-items:stretch;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px"><div class="progress"><div class="progress-bar" style="width:75%"></div></div><span style="font-size:13px;font-weight:600;color:#64748B;flex-shrink:0">75%</span></div>
+            <div style="display:flex;align-items:center;gap:12px"><div class="progress"><div class="progress-bar progress-bar-green" style="width:45%"></div></div><span style="font-size:13px;font-weight:600;color:#64748B;flex-shrink:0">45%</span></div>
+            <div style="display:flex;align-items:center;gap:12px"><div class="progress"><div class="progress-bar" style="width:100%"></div></div><span style="font-size:13px;font-weight:600;color:#64748B;flex-shrink:0">100%</span></div>
+            <div style="display:flex;align-items:center;gap:12px"><div class="progress"><div class="progress-bar progress-bar-red" style="width:30%"></div></div><span style="font-size:13px;font-weight:600;color:#64748B;flex-shrink:0">30%</span></div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>空状态</h3>
+          <div class="comp-row">
+            <div class="empty-state"><div class="empty-icon">📭</div><h4>暂无数据</h4><p>当前数据源还没有接入任何数据，点击下方按钮开始接入。</p><button class="btn btn-md btn-primary">接入数据</button></div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>下拉菜单</h3>
+          <div class="comp-row">
+            <div class="dropdown" style="display:inline-block">
+              <button class="btn btn-md btn-secondary" style="position:relative">更多操作 ▾</button>
+              <div class="dropdown-menu open" style="display:block;position:relative;top:auto;right:auto;margin-top:8px;z-index:1">
+                <button class="dropdown-item">📋 编辑</button>
+                <button class="dropdown-item">📊 查看详情</button>
+                <button class="dropdown-item">🔗 复制链接</button>
+                <div class="dropdown-divider"></div>
+                <button class="dropdown-item danger">🗑 删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>工具提示</h3>
+          <div class="comp-row">
+            <span class="tooltip" data-tip="这是工具提示内容">悬停查看提示</span>
+            <span class="tooltip" data-tip="数据源状态：在线">📡 数据源状态</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAYOUT: LOGIN ==================== -->
+      <section class="section" id="layout-login">
+        <div class="section-header"><h2>登录页布局</h2><p class="section-desc">DataBrain 平台登录页面，融合品牌识别与功能入口。</p></div>
+        <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+          <div style="display:grid;grid-template-columns:1fr 1fr;min-height:480px">
+            <div style="background:linear-gradient(135deg,#0F172A,#1E293B);padding:48px;display:flex;flex-direction:column;justify-content:center;color:#fff">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
+                <div style="width:40px;height:40px;background:linear-gradient(135deg,#1A6DF5,#6366F1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;font-family:'Plus Jakarta Sans',sans-serif">D</div>
+                <div><div style="font-weight:700;font-size:20px;font-family:'Plus Jakarta Sans',sans-serif">DataBrain</div><div style="font-size:11px;color:#94A3B8;letter-spacing:1.5px;text-transform:uppercase">智数平台</div></div>
+              </div>
+              <p style="font-size:28px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.3;margin-bottom:16px">让每一份数据<br>产生智能</p>
+              <p style="font-size:14px;color:#94A3B8;line-height:1.6">企业级数据智能基础设施平台，<br>从数据集成到AI应用构建的全生命周期解决方案。</p>
+              <div style="margin-top:32px;display:flex;gap:16px;font-size:13px;color:#64748B">
+                <span>◇ 数据集成</span>
+                <span>◇ 数据治理</span>
+                <span>◇ AI 应用</span>
+              </div>
+            </div>
+            <div style="padding:48px;display:flex;flex-direction:column;justify-content:center">
+              <div style="max-width:360px;margin:0 auto;width:100%">
+                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:#0F172A;margin-bottom:6px">欢迎登录</h3>
+                <p style="font-size:14px;color:#64748B;margin-bottom:32px">请使用您的账号和密码登录 DataBrain 平台</p>
+                <div class="input-group mb-24"><label>用户名 / 邮箱</label><input class="input" type="text" placeholder="请输入用户名或邮箱" style="width:100%"></div>
+                <div class="input-group mb-8"><label>密码</label><input class="input" type="password" placeholder="请输入密码" style="width:100%"></div>
+                <div style="text-align:right;margin-bottom:24px"><a href="#" style="font-size:13px;color:#1A6DF5;text-decoration:none">忘记密码？</a></div>
+                <button class="btn btn-lg btn-primary" style="width:100%">登 录</button>
+                <div style="margin-top:24px;text-align:center;font-size:13px;color:#64748B">还没有账号？<a href="#" style="color:#1A6DF5;text-decoration:none;font-weight:600">立即注册</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAYOUT: DASHBOARD ==================== -->
+      <section class="section" id="layout-dashboard">
+        <div class="section-header"><h2>工作台布局</h2><p class="section-desc">数据运营工作台，集中展示数据资产概览与关键指标。</p></div>
+        <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#F8FAFC;padding:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+            <div><h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:700;color:#0F172A">数据运营工作台</h3><p style="font-size:14px;color:#64748B">欢迎回来，查看今日数据概况</p></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sm btn-secondary">📅 今日</button>
+              <button class="btn btn-sm btn-primary">+ 新建数据源</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:24px">
+            <div class="stat-card" style="padding:16px 20px"><span class="stat-label">数据资产总量</span><span class="stat-value" style="font-size:24px">1,284</span><span class="stat-change up">↑ 12.5%</span></div>
+            <div class="stat-card" style="padding:16px 20px"><span class="stat-label">AI 应用数</span><span class="stat-value" style="font-size:24px">36</span><span class="stat-change up">↑ 8 本周</span></div>
+            <div class="stat-card" style="padding:16px 20px"><span class="stat-label">任务运行</span><span class="stat-value" style="font-size:24px">98.6%</span><span class="stat-change up">↑ 0.3%</span></div>
+            <div class="stat-card" style="padding:16px 20px"><span class="stat-label">存储使用</span><span class="stat-value" style="font-size:24px">72.4%</span><span class="stat-change down">↑ 5.2%</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+            <div class="card"><div class="card-title">最近活动</div><div class="card-body" style="font-size:13px">
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9"><span>🔗 用户行为日志 同步完成</span><span style="color:#94A3B8">2 分钟前</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9"><span>🤖 AI 智能体「数据洞察助手」上线</span><span style="color:#94A3B8">15 分钟前</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9"><span>📊 质量规则「非空校验」通过</span><span style="color:#94A3B8">1 小时前</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0"><span>⚠️ 存储空间使用率超过 70%</span><span style="color:#94A3B8">2 小时前</span></div>
+            </div></div>
+            <div class="card"><div class="card-title">快速入口</div><div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+              <div style="padding:12px;background:#F8FAFC;border-radius:8px;text-align:center;cursor:pointer">🔗 接入数据</div>
+              <div style="padding:12px;background:#F8FAFC;border-radius:8px;text-align:center;cursor:pointer">🧹 治理规则</div>
+              <div style="padding:12px;background:#F8FAFC;border-radius:8px;text-align:center;cursor:pointer">🤖 创建AI应用</div>
+              <div style="padding:12px;background:#F8FAFC;border-radius:8px;text-align:center;cursor:pointer">📊 查看报表</div>
+            </div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAYOUT: DATA EXPLORATION ==================== -->
+      <section class="section" id="layout-data">
+        <div class="section-header"><h2>数据探索布局</h2><p class="section-desc">数据探索与 SQL 查询工作台，对标数据基础平台核心交互。</p></div>
+        <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+          <div style="display:flex;border-bottom:1px solid #E2E8F0;background:#F8FAFC">
+            <div style="padding:12px 20px;font-size:13px;font-weight:600;color:#1A6DF5;border-bottom:2px solid #1A6DF5;cursor:pointer">SQL 查询</div>
+            <div style="padding:12px 20px;font-size:13px;font-weight:500;color:#64748B;cursor:pointer">数据表浏览</div>
+            <div style="padding:12px 20px;font-size:13px;font-weight:500;color:#64748B;cursor:pointer">数据预览</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr">
+            <div style="border-right:1px solid #E2E8F0;padding:12px">
+              <div style="font-size:12px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">数据目录</div>
+              <div style="font-size:13px;padding:6px 8px;border-radius:4px;background:#E8F0FE;color:#1A6DF5;font-weight:500;margin-bottom:2px">📁 数据仓库</div>
+              <div style="font-size:13px;padding:6px 8px;border-radius:4px;color:#475569;margin-bottom:2px;padding-left:24px">📊 用户行为</div>
+              <div style="font-size:13px;padding:6px 8px;border-radius:4px;color:#475569;margin-bottom:2px;padding-left:24px">📊 订单交易</div>
+              <div style="font-size:13px;padding:6px 8px;border-radius:4px;color:#475569;margin-bottom:2px">📁 数据湖</div>
+              <div style="font-size:13px;padding:6px 8px;border-radius:4px;color:#475569;margin-bottom:2px">📁 实时数据流</div>
+            </div>
+            <div style="padding:16px">
+              <div style="display:flex;gap:8px;margin-bottom:12px">
+                <div style="position:relative;flex:1"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:#94A3B8">🔍</span><input class="input" type="text" placeholder="输入 SQL 查询..." style="padding-left:32px;width:100%;font-family:'JetBrains Mono',monospace;font-size:13px"></div>
+                <button class="btn btn-md btn-primary" style="flex-shrink:0">▶ 运行</button>
+                <button class="btn btn-md btn-secondary" style="flex-shrink:0">📋 格式化</button>
+              </div>
+              <div style="background:#0F172A;border-radius:8px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#E2E8F0;line-height:1.8;margin-bottom:12px;min-height:100px">
+                <span style="color:#6366F1">SELECT</span> <span style="color:#22D3EE">ds.name</span> <span style="color:#6366F1">AS</span> 数据源名称,<br>
+                <span style="color:#6366F1">COUNT</span>(<span style="color:#22D3EE">dt.table_id</span>) <span style="color:#6366F1">AS</span> 数据表数量<br>
+                <span style="color:#6366F1">FROM</span> data_sources <span style="color:#6366F1">AS</span> <span style="color:#22D3EE">ds</span><br>
+                <span style="color:#6366F1">LEFT JOIN</span> data_tables <span style="color:#6366F1">AS</span> <span style="color:#22D3EE">dt</span><br>
+                <span style="color:#6366F1">ON</span> <span style="color:#22D3EE">ds.id</span> = <span style="color:#22D3EE">dt.source_id</span><br>
+                <span style="color:#6366F1">GROUP BY</span> <span style="color:#22D3EE">ds.name</span><br>
+                <span style="color:#6366F1">ORDER BY</span> 数据表数量 <span style="color:#6366F1">DESC</span>;
+              </div>
+              <div class="table-wrap" style="border-radius:8px">
+                <table class="data-table" style="font-size:12px">
+                  <thead><tr><th>数据源名称</th><th>数据表数量</th></tr></thead>
+                  <tbody>
+                    <tr><td>用户行为日志</td><td>24</td></tr>
+                    <tr><td>订单交易库</td><td>16</td></tr>
+                    <tr><td>设备传感器</td><td>42</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAYOUT: AI AGENT ==================== -->
+      <section class="section" id="layout-ai">
+        <div class="section-header"><h2>AI 智能体布局</h2><p class="section-desc">AI 智能体对话与知识库管理界面，对标 AI 智能平台核心交互。</p></div>
+        <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+          <div style="display:grid;grid-template-columns:1fr 280px;min-height:400px">
+            <div style="border-right:1px solid #E2E8F0;display:flex;flex-direction:column">
+              <div style="padding:16px 20px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">◇</span><span style="font-weight:600;font-size:15px">数据洞察助手</span><span class="badge badge-purple">AI</span></div>
+                <button class="btn btn-sm btn-ghost">+ 新建对话</button>
+              </div>
+              <div style="flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
+                <div style="display:flex;gap:10px;max-width:80%">
+                  <div class="avatar" style="width:32px;height:32px;font-size:12px;flex-shrink:0;background:linear-gradient(135deg,#1A6DF5,#6366F1)">AI</div>
+                  <div style="background:#F1F5F9;border-radius:12px 12px 12px 4px;padding:12px 16px;font-size:14px;line-height:1.6">
+                    <p>你好！我是数据洞察助手，可以帮你：</p>
+                    <ul style="margin:8px 0 0 16px;color:#475569">
+                      <li>查询数据资产和表结构</li>
+                      <li>分析数据质量情况</li>
+                      <li>生成业务数据报表</li>
+                      <li>推荐数据治理规则</li>
+                    </ul>
+                  </div>
+                </div>
+                <div style="display:flex;gap:10px;max-width:80%;align-self:flex-end;flex-direction:row-reverse">
+                  <div class="avatar" style="width:32px;height:32px;font-size:12px;flex-shrink:0;background:#1E293B">张</div>
+                  <div style="background:#1A6DF5;color:#fff;border-radius:12px 12px 4px 12px;padding:12px 16px;font-size:14px;line-height:1.6">请帮我查询一下本周数据质量规则的执行情况，有哪些规则失败了？</div>
+                </div>
+                <div style="display:flex;gap:10px;max-width:80%">
+                  <div class="avatar" style="width:32px;height:32px;font-size:12px;flex-shrink:0;background:linear-gradient(135deg,#1A6DF5,#6366F1)">AI</div>
+                  <div style="background:#F1F5F9;border-radius:12px 12px 12px 4px;padding:12px 16px;font-size:14px;line-height:1.6">
+                    <p>本周共执行 128 条质量规则，其中 <strong style="color:#059669">125 条通过</strong>，<strong style="color:#EF4444">3 条失败</strong>：</p>
+                    <div style="margin-top:8px;font-size:13px">
+                      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #E2E8F0"><span>📋 订单表 - 非空校验</span><span class="badge badge-red">失败</span></div>
+                      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #E2E8F0"><span>📋 用户表 - 唯一性校验</span><span class="badge badge-red">失败</span></div>
+                      <div style="display:flex;justify-content:space-between;padding:4px 0"><span>📋 日志表 - 时间格式校验</span><span class="badge badge-red">失败</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:12px 20px;border-top:1px solid #E2E8F0;display:flex;gap:8px">
+                <input class="input" type="text" placeholder="输入你的问题..." style="flex:1;width:auto">
+                <button class="btn btn-icon btn-primary" aria-label="发送">➤</button>
+              </div>
+            </div>
+            <div style="padding:16px;background:#F8FAFC">
+              <div style="font-size:12px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">知识库关联</div>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+                <div style="padding:10px;background:#fff;border-radius:8px;border:1px solid #E2E8F0;font-size:13px;cursor:pointer"><span style="font-weight:600">📚 数据治理手册</span><br><span style="color:#94A3B8;font-size:11px">12 个文档 · 已同步</span></div>
+                <div style="padding:10px;background:#fff;border-radius:8px;border:1px solid #E2E8F0;font-size:13px;cursor:pointer"><span style="font-weight:600">📚 业务指标定义</span><br><span style="color:#94A3B8;font-size:11px">8 个文档 · 已同步</span></div>
+                <div style="padding:10px;background:#fff;border-radius:8px;border:1px solid #E2E8F0;font-size:13px;cursor:pointer"><span style="font-weight:600">📚 行业标准库</span><br><span style="color:#94A3B8;font-size:11px">24 个文档 · 已同步</span></div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">快捷指令</div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span class="badge badge-blue" style="cursor:pointer">查询表结构</span>
+                <span class="badge badge-purple" style="cursor:pointer">质量分析</span>
+                <span class="badge badge-green" style="cursor:pointer">生成报表</span>
+                <span class="badge badge-yellow" style="cursor:pointer">推荐规则</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAYOUT: SETTINGS ==================== -->
+      <section class="section" id="layout-settings">
+        <div class="section-header"><h2>系统设置布局</h2><p class="section-desc">系统设置与配置管理界面，对标运营管理平台核心交互。</p></div>
+        <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+          <div style="display:grid;grid-template-columns:200px 1fr;min-height:400px">
+            <div style="background:#F8FAFC;border-right:1px solid #E2E8F0;padding:12px">
+              <div style="font-size:12px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">设置</div>
+              <div style="font-size:13px;padding:8px 12px;border-radius:6px;background:#E8F0FE;color:#1A6DF5;font-weight:500;margin-bottom:2px">⚙ 通用设置</div>
+              <div style="font-size:13px;padding:8px 12px;border-radius:6px;color:#475569;margin-bottom:2px">🔒 安全设置</div>
+              <div style="font-size:13px;padding:8px 12px;border-radius:6px;color:#475569;margin-bottom:2px">👥 团队管理</div>
+              <div style="font-size:13px;padding:8px 12px;border-radius:6px;color:#475569;margin-bottom:2px">📊 计量计费</div>
+              <div style="font-size:13px;padding:8px 12px;border-radius:6px;color:#475569;margin-bottom:2px">🔔 通知配置</div>
+            </div>
+            <div style="padding:24px">
+              <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px">通用设置</h3>
+              <p style="font-size:14px;color:#64748B;margin-bottom:24px">管理平台的基本配置项</p>
+              <div style="display:flex;flex-direction:column;gap:20px">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #F1F5F9">
+                  <div><div style="font-size:14px;font-weight:600;color:#0F172A">平台名称</div><div style="font-size:12px;color:#64748B">自定义平台的显示名称</div></div>
+                  <input class="input" type="text" value="DataBrain 智数平台" style="width:240px">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #F1F5F9">
+                  <div><div style="font-size:14px;font-weight:600;color:#0F172A">默认语言</div><div style="font-size:12px;color:#64748B">设置平台的默认显示语言</div></div>
+                  <select class="select" style="width:240px"><option>简体中文</option><option>English</option></select>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #F1F5F9">
+                  <div><div style="font-size:14px;font-weight:600;color:#0F172A">自动同步</div><div style="font-size:12px;color:#64748B">开启后系统将自动同步数据源元数据</div></div>
+                  <button class="toggle active" role="switch" aria-checked="true" aria-label="自动同步"></button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #F1F5F9">
+                  <div><div style="font-size:14px;font-weight:600;color:#0F172A">数据保留期限</div><div style="font-size:12px;color:#64748B">设置数据保留的天数</div></div>
+                  <select class="select" style="width:240px"><option>30 天</option><option selected>90 天</option><option>180 天</option><option>365 天</option></select>
+                </div>
+              </div>
+              <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end">
+                <button class="btn btn-md btn-secondary">取消</button>
+                <button class="btn btn-md btn-primary">保存设置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHARTS ==================== -->
+      <section class="section" id="charts">
+        <div class="section-header"><h2>图表配色</h2><p class="section-desc">数据可视化图表的标准配色方案，确保视觉一致性与可读性。</p></div>
+        <div class="comp-group">
+          <h3>主色板（分类数据）</h3>
+          <div class="chart-palette">
+            <div class="cp-item" style="background:#1A6DF5"></div>
+            <div class="cp-item" style="background:#6366F1"></div>
+            <div class="cp-item" style="background:#06B6D4"></div>
+            <div class="cp-item" style="background:#10B981"></div>
+            <div class="cp-item" style="background:#F59E0B"></div>
+            <div class="cp-item" style="background:#EF4444"></div>
+            <div class="cp-item" style="background:#8B5CF6"></div>
+            <div class="cp-item" style="background:#EC4899"></div>
+          </div>
+          <div style="display:flex;gap:16px;font-size:12px;color:#64748B;margin-top:4px">
+            <span>#1A6DF5</span><span>#6366F1</span><span>#06B6D4</span><span>#10B981</span>
+            <span>#F59E0B</span><span>#EF4444</span><span>#8B5CF6</span><span>#EC4899</span>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>连续色板（渐变数据）</h3>
+          <div class="chart-palette" style="max-width:600px">
+            <div class="cp-item" style="background:#E8F0FE"></div>
+            <div class="cp-item" style="background:#BFDBFE"></div>
+            <div class="cp-item" style="background:#4A90FF"></div>
+            <div class="cp-item" style="background:#1A6DF5"></div>
+            <div class="cp-item" style="background:#0D47A1"></div>
+          </div>
+        </div>
+        <div class="comp-group">
+          <h3>语义色板（状态数据）</h3>
+          <div class="chart-palette" style="max-width:400px">
+            <div class="cp-item" style="background:#10B981"></div>
+            <div class="cp-item" style="background:#F59E0B"></div>
+            <div class="cp-item" style="background:#EF4444"></div>
+            <div class="cp-item" style="background:#3B82F6"></div>
+          </div>
+          <div style="display:flex;gap:16px;font-size:12px;color:#64748B;margin-top:4px">
+            <span>成功 #10B981</span><span>警告 #F59E0B</span><span>错误 #EF4444</span><span>信息 #3B82F6</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>
